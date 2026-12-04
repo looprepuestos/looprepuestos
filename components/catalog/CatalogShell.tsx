@@ -228,6 +228,7 @@ export function CatalogShell({
   marcos: FacetOption[];
 }) {
   const [query, setQuery] = useState("");
+  const [selectedSku, setSelectedSku] = useState<string | null>(null);
   useEffect(() => {
     const sharedQuery = new URLSearchParams(window.location.search).get("buscar");
     if (sharedQuery) {
@@ -259,9 +260,10 @@ export function CatalogShell({
   const productGridClass = viewMode === "list" ? "grid grid-cols-1 gap-2" : "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3";
 
   const activeFilters = marcas.size + tipos.size + modelos.size + calidades.size + marcos.size;
-  const isSearching = query.trim().length > 0 || activeFilters > 0;
+  const isSearching = selectedSku !== null || query.trim().length > 0 || activeFilters > 0;
 
   const clearAll = () => {
+    setSelectedSku(null);
     setQuery("");
     setTypedQuery("");
     setMarcas(new Set());
@@ -277,6 +279,7 @@ export function CatalogShell({
       document.getElementById("catalogo-loop")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
+    setSelectedSku(product.sku);
     setQuery(product.nombre);
     setTypedQuery("");
     setMarcas(new Set());
@@ -290,11 +293,18 @@ export function CatalogShell({
     const q = normalizedQuery(query);
     const tokens = q.split(" ").filter(Boolean);
     const exact = normalize(query);
+    const literalTokens = exact.split(" ").filter(Boolean);
+
+    // Announcements and highlights target an exact SKU, never a text search.
+    if (selectedSku !== null) return products.filter((product) => product.sku === selectedSku);
 
     return products
       .filter((product) => {
         const haystack = normalize([product.nombre, product.marca, product.modelo, product.tipo, product.calidad, product.marco, product.compatibilidad].join(" "));
-        const matchQuery = tokens.length === 0 || tokens.every((token) => haystack.includes(token));
+        // Keep literal matches (e.g. adhesivo de pantalla) as well as synonyms.
+        const matchQuery = literalTokens.every((token) => haystack.includes(token)) ||
+          tokens.every((token) => haystack.includes(token)) ||
+          (exact !== "" && normalize(product.sku) === exact);
         return matchQuery &&
           (marcas.size === 0 || marcas.has(product.marca)) &&
           (tipos.size === 0 || tipos.has(product.tipo)) &&
@@ -311,7 +321,7 @@ export function CatalogShell({
         if (a.enStock !== b.enStock) return a.enStock ? -1 : 1;
         return a.nombre.localeCompare(b.nombre, "es", { numeric: true });
       });
-  }, [products, query, marcas, tipos, modelos, calidades, marcos]);
+  }, [products, selectedSku, query, marcas, tipos, modelos, calidades, marcos]);
 
   useEffect(() => {
     const term = typedQuery.trim();
@@ -391,7 +401,7 @@ export function CatalogShell({
   });
   return (
     <div className="space-y-7">
-      <SearchBar value={query} onChange={(value) => { setQuery(value); setTypedQuery(value); }} />
+      <SearchBar value={query} onChange={(value) => { setSelectedSku(null); setQuery(value); setTypedQuery(value); }} />
 
       {!isSearching && (
         <>
@@ -408,7 +418,7 @@ export function CatalogShell({
             <div>
               <p className="text-xs font-medium text-texto-suave">{results.length} {results.length === 1 ? "resultado" : "resultados"}{activeFilters > 0 ? ` · ${activeFilters} filtros` : ""}</p>
             </div>
-            <div className="flex items-center gap-2"><ViewToggle mode={viewMode} onChange={changeViewMode} /><button type="button" onClick={clearAll} className="text-xs font-semibold text-acero-fuerte">Limpiar</button></div>
+            <div className="flex items-center gap-2"><ViewToggle mode={viewMode} onChange={changeViewMode} /><button type="button" onClick={clearAll} className="text-xs font-semibold text-acero-fuerte">{selectedSku !== null ? "Volver al catálogo" : "Limpiar"}</button></div>
           </div>
           {results.length > 0 ? <div className={productGridClass}>{results.map((product) => <ProductCard key={product.sku} product={product} display={viewMode} />)}</div> : <EmptyState query={query} />}
         </section>
