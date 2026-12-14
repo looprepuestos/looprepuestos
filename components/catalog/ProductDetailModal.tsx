@@ -4,6 +4,7 @@ import { RestockRequest } from "./RestockRequest";
 
 import { useEffect, useRef, useState } from "react";
 import type { PublicProduct } from "@/types/product";
+import { activeOfferPrice } from "@/lib/offers";
 import { formatARS } from "@/lib/format";
 import { useCart } from "@/lib/cart/CartContext";
 import { StockBadge } from "./StockBadge";
@@ -68,12 +69,11 @@ export function ProductDetailModal({
   const canRequest = hasVariants ? !!selectedVariant && !available : !available;
   const activeImage = selectedVariant?.imagenUrl ?? product.imagenUrl;
   const activeName = selectedVariant?.nombre ?? product.nombre;
-  const hasPromo =
-    product.precioPromocional !== null &&
-    product.precioPromocional < product.precioPublico;
-  const publicPrice = hasPromo ? (product.precioPromocional as number) : product.precioPublico;
+  const offerPrice = activeOfferPrice(product);
+  const hasPromo = offerPrice !== null;
+  const publicPrice = offerPrice ?? product.precioPublico;
   const displayedPrice = priceFor(product);
-  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
+  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku) && (!hasPromo || displayedPrice < publicPrice);
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
   const shareProduct = () => {
     const url = new URL("/", window.location.origin);

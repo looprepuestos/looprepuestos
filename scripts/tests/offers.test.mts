@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { activeOfferPrice, availableOffer, catalogPrice } from "../../lib/offers";
+import type { PublicProduct } from "../../types/product";
+const p = { precioPublico: 20000, precioPromocional: 15000, esPromocion: true, enStock: true } as PublicProduct;
+assert.equal(catalogPrice(p), 15000);
+assert.equal(catalogPrice(p, 18000), 15000);
+assert.equal(catalogPrice(p, 14000), 14000);
+assert.equal(catalogPrice({...p, esPromocion:false}, 18000), 18000);
+assert.equal(catalogPrice({...p, esPromocion:false}), 20000);
+assert.equal(activeOfferPrice({...p, precioPromocional: 0}), null);
+assert.equal(activeOfferPrice({...p, precioPromocional: 20000}), null);
+assert.equal(availableOffer({...p, enStock:false}), false);
+assert.equal(availableOffer(p), true);
+console.log("offers ok");

@@ -16,6 +16,8 @@ import { AdminActivityDashboard } from "@/components/account/AdminActivityDashbo
 import { AdminRestockRequests } from "./AdminRestockRequests";
 import { AdminInventoryManager } from "@/components/account/AdminInventoryManager";
 import { AdminAnnouncements } from "@/components/account/AdminAnnouncements";
+import { AdminOffers } from "@/components/account/AdminOffers";
+import { activeOfferPrice } from "@/lib/offers";
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -34,7 +36,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
   const [selectedProduct, setSelectedProduct] = useState<PublicProduct | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
-  const [adminSection, setAdminSection] = useState<"ventas"|"stock"|"pedidos"|"actividad"|"historias"|"clientes"|"avisos"|"reposicion"|null>(null);
+  const [adminSection, setAdminSection] = useState<"ventas"|"stock"|"pedidos"|"actividad"|"historias"|"clientes"|"avisos"|"reposicion"|"ofertas"|null>(null);
 
   useEffect(() => {
     if (!session || profile?.role !== 'ADMIN' || sessionStorage.getItem('loop-return-to-sales') !== '1') return;
@@ -147,7 +149,8 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
                 <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                   {favoriteProducts.map((product) => {
                     const price = priceFor(product);
-                    const hasWholesalePrice = isWholesale && wholesalePrices.has(product.sku);
+                    const offer = activeOfferPrice(product);
+                    const hasWholesalePrice = isWholesale && wholesalePrices.has(product.sku) && (offer === null || price < offer);
                     return (
                       <article key={product.sku} className="flex items-center gap-3 rounded-xl border border-borde p-2.5">
                         <button type="button" onClick={() => openFavorite(product)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
@@ -174,10 +177,11 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
                   <p className="font-bold text-texto">Panel administrador</p>
                   <p className="mt-1 text-xs leading-5 text-texto-suave">Controlá pedidos, clientes mayoristas y actividad de la web desde un solo lugar.</p>
                 </div>
-                <div className="mb-5 grid grid-cols-2 gap-2">{([["ventas","Ventas"],["stock","Stock"],["reposicion","Reposición"],["pedidos","Pedidos"],["clientes","Clientes"],["avisos","Avisos"],["actividad","Actividad"],["historias","Historias"]] as const).map(([key,label])=><button key={key} type="button" onClick={()=>setAdminSection(adminSection===key?null:key)} className={`rounded-xl border px-3 py-3 text-sm font-black ${adminSection===key?"border-acero bg-acero-tenue":"border-borde bg-white"}`}>{label}</button>)}</div>
+                <div className="mb-5 grid grid-cols-2 gap-2">{([["ventas","Ventas"],["stock","Stock"],["reposicion","Reposición"],["pedidos","Pedidos"],["clientes","Clientes"],["avisos","Avisos"],["ofertas","LOOP OFERTAS"],["actividad","Actividad"],["historias","Historias"]] as const).map(([key,label])=><button key={key} type="button" onClick={()=>setAdminSection(adminSection===key?null:key)} className={`rounded-xl border px-3 py-3 text-sm font-black ${adminSection===key?"border-acero bg-acero-tenue":"border-borde bg-white"}`}>{label}</button>)}</div>
                 {adminSection==="ventas"&&<AdminSalesDashboard session={session}/>}
                 {adminSection==="reposicion"&&<AdminRestockRequests session={session}/>}
                 {adminSection==="stock"&&<div className="mb-5 rounded-xl border border-borde p-4"><AdminInventoryManager session={session}/></div>}
+                {adminSection==="ofertas"&&<AdminOffers session={session}/>}
                 {adminSection==="avisos"&&<div className="mb-5 rounded-xl border border-borde p-4"><AdminAnnouncements session={session}/></div>}
                 {adminSection==="historias"&&<AdminStoryManager session={session}/>}
                 {adminSection==="actividad"&&<AdminActivityDashboard session={session}/>}

@@ -6,6 +6,7 @@ import type { PublicHighlight } from "@/types/database";
 import { SearchBar } from "@/components/search/SearchBar";
 import { HomeAnnouncementTicker } from "./HomeAnnouncementTicker";
 import { ProductCard } from "./ProductCard";
+import { availableOffer } from "@/lib/offers";
 import { EmptyState } from "./EmptyState";
 import { CommercialHighlights } from "./CommercialHighlights";
 import { CatalogHero } from "./CatalogHero";
@@ -410,6 +411,21 @@ export function CatalogShell({
           <HomeAnnouncementTicker products={products} onOpenProduct={openHighlightProduct} />
           <LoopStory />
           <CommercialHighlights highlights={highlights} onOpenProduct={openHighlightProduct} />
+          {products.some(availableOffer) && (
+            <section id="loop-ofertas" aria-label="LOOP OFERTAS" className="scroll-mt-32 rounded-2xl border border-borde bg-fondo-2 p-3 sm:p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-acero-fuerte">LOOP REPUESTOS</p>
+                  <h2 className="text-xl font-black tracking-tight text-texto">LOOP OFERTAS</h2>
+                  <p className="mt-1 text-xs text-texto-suave">Precios especiales para tu servicio técnico · Stock disponible</p>
+                </div>
+                <ViewToggle mode={viewMode} onChange={changeViewMode} />
+              </div>
+              <div className={productGridClass}>
+                {products.filter(availableOffer).map((product) => <ProductCard key={product.sku} product={product} display={viewMode} />)}
+              </div>
+            </section>
+          )}
         </>
       )}
 
