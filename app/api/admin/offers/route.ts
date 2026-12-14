@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     const matches = products.filter(p => p.sku === body.sku);
     if (matches.length !== 1) return NextResponse.json({ error: "SKU ausente o duplicado." }, { status: 409 });
     const p = matches[0];
+    if (!p) return NextResponse.json({ error: "SKU no encontrado." }, { status: 404 });
     const price = body.price as number | null;
     if (price !== null && (!p.published || p.stock <= 0 || p.cost === null || price <= p.cost || price >= p.publicPrice || (p.wholesale !== null && price > p.wholesale))) {
       return NextResponse.json({ error: "La oferta necesita stock y un precio superior al costo, inferior al público y no mayor al mayorista." }, { status: 400 });
