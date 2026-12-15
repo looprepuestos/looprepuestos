@@ -7,6 +7,7 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { AccountPanel } from "@/components/account/AccountPanel";
 import { ActivityVisit } from "@/components/catalog/ActivityVisit";
 import { CatalogAutoRefresh } from "@/components/catalog/CatalogAutoRefresh";
+import { availableOffer } from "@/lib/offers";
 
 // El stock cambia desde Sheets: no servir una versión ISR vieja del catálogo.
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function HomePage() {
         <CatalogAutoRefresh />
         <ActivityVisit />
         <div className="min-h-dvh">
-        <Header />
+        <Header hasOffers={products.some(availableOffer)} />
 
         <main className="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 lg:px-8">
           {products.length === 0 ? (

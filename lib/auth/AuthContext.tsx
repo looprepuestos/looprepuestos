@@ -1,5 +1,7 @@
 "use client";
 
+import { catalogPrice } from "@/lib/offers";
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import type { AccountRequestRow, ProfileRow, WhatsAppOrderItem, WhatsAppOrderRow, WholesalePriceRow } from "@/types/database";
@@ -277,12 +279,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch { return "No se pudo confirmar el cambio. Actualizá el historial para comprobar el estado."; }
   }, [session, refreshOrderHistory]);
 
-  const priceFor = useCallback((product: PublicProduct) => {
-    const publicPrice = product.precioPromocional !== null && product.precioPromocional < product.precioPublico
-      ? product.precioPromocional
-      : product.precioPublico;
-    return wholesalePrices.get(product.parentSku ?? product.sku) ?? publicPrice;
-  }, [wholesalePrices]);
+  const priceFor = useCallback((product: PublicProduct) =>
+    catalogPrice(product, wholesalePrices.get(product.parentSku ?? product.sku)), [wholesalePrices]);
 
   const value = useMemo<AuthContextValue>(() => ({
     notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead,

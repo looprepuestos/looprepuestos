@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { UserAvatar } from "@/components/account/UserAvatar";
 
 /** Header funcional del MVP: identidad LOOP + acceso directo al pedido. */
-export function Header() {
+export function Header({ hasOffers = false }: { hasOffers?: boolean }) {
   const { totalItems, openCart } = useCart();
   const { session, profile, openAccount, unreadNotifications } = useAuth();
   const accountName = profile?.nombre || session?.user.user_metadata.full_name || "Cliente LOOP";
@@ -39,6 +39,7 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
+        {hasOffers && <a href="/?ofertas=1#loop-ofertas" className="hidden h-10 shrink-0 items-center rounded-lg border border-acero bg-acero-tenue px-3 text-xs font-black text-acero-fuerte md:flex">LOOP OFERTAS</a>}
         <Link
           href="/terminos"
           className="hidden h-10 shrink-0 items-center rounded-lg border border-borde bg-white px-3 text-xs font-bold text-texto-suave transition-colors hover:border-borde-fuerte hover:text-texto md:flex"
@@ -88,10 +89,11 @@ export function Header() {
         </button>
         </div>
       </div>
-      <div className="border-t border-borde px-4 py-2 md:hidden">
+      <div className="flex flex-wrap items-center justify-center gap-4 border-t border-borde px-4 py-2 md:hidden">
+        {hasOffers && <a href="/?ofertas=1#loop-ofertas" className="text-xs font-black text-acero-fuerte underline underline-offset-4">LOOP OFERTAS</a>}
         <Link
           href="/terminos"
-          className="mx-auto flex max-w-7xl items-center justify-center text-xs font-bold text-texto-suave underline decoration-borde-fuerte underline-offset-4"
+          className="text-xs font-bold text-texto-suave underline decoration-borde-fuerte underline-offset-4"
         >
           Términos y condiciones
         </Link>

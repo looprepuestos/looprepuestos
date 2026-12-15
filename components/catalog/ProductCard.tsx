@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PublicProduct } from "@/types/product";
+import { activeOfferPrice } from "@/lib/offers";
 import { formatARS } from "@/lib/format";
 import { useCart } from "@/lib/cart/CartContext";
 import { StockBadge } from "./StockBadge";
@@ -17,12 +18,11 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
   const qty = hasVariants
     ? product.variants.reduce((total, variant) => total + qtyOf(variant.sku), 0)
     : qtyOf(product.sku);
-  const hasPromo =
-    product.precioPromocional !== null &&
-    product.precioPromocional < product.precioPublico;
-  const publicPrice = hasPromo ? (product.precioPromocional as number) : product.precioPublico;
+  const offerPrice = activeOfferPrice(product);
+  const hasPromo = offerPrice !== null;
+  const publicPrice = offerPrice ?? product.precioPublico;
   const displayedPrice = priceFor(product);
-  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
+  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku) && (!hasPromo || displayedPrice < publicPrice);
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
   const isList = display === "list";
 
@@ -32,8 +32,8 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
         <div className={`${isList ? "mb-1.5" : "mb-2.5"} flex items-center justify-between gap-2`}>
           <div className="flex items-center gap-2">
             <StockBadge enStock={product.enStock} />
-            {product.esPromocion && (
-              <span className="rounded bg-acero-tenue px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-acero-fuerte">Promo</span>
+            {hasPromo && (
+              <span className="rounded bg-acero-tenue px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-acero-fuerte">Oferta</span>
             )}
           </div>
           <button type="button" onClick={() => void toggleFavorite(product.sku)} className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${favorites.has(product.sku) ? "border-red-200 bg-red-50 text-red-500" : "border-borde bg-white text-titanio hover:text-red-500"}`} aria-label={favorites.has(product.sku) ? `Quitar ${product.nombre} de favoritos` : `${session ? "Guardar" : "Ingresar para guardar"} ${product.nombre} en favoritos`}>
