@@ -9,7 +9,7 @@ import { WholesaleAccountAdmin } from "@/components/account/WholesaleAccountAdmi
 import { CustomerNotifications } from "@/components/account/CustomerNotifications";
 import { CustomerOrderHistory } from "@/components/account/CustomerOrderHistory";
 import { AdminSalesDashboard } from "@/components/account/AdminSalesDashboard";
-import { EmployeeAccessManager, EmployeeStockLookup } from "@/components/account/EmployeeTools";
+import { EmployeeAccessManager, EmployeeStockLookup, EmployeeActionHistory } from "@/components/account/EmployeeTools";
 import { AdminOrderDashboard } from "@/components/account/AdminOrderDashboard";
 import { UserAvatar } from "@/components/account/UserAvatar";
 import { AdminStoryManager } from "@/components/account/AdminStoryManager";
@@ -132,7 +132,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
             <div className="mb-4 rounded-xl border border-acero bg-acero-tenue p-4">
               <p className="font-black text-texto">Panel operativo · Empleado</p>
               <p className="mt-1 text-xs text-texto-suave">{accountName} · {session.user.email}</p>
-              <p className="mt-2 text-xs text-texto-suave">Consultá pedidos activos, imprimí los tickets y prepará mercadería. Los cambios de estado y cobros los confirma el dueño en esta primera etapa.</p>
+              <p className="mt-2 text-xs text-texto-suave">Consultá pedidos activos, imprimí los tickets y prepará mercadería. Informá preparaciones, entregas y cobros para que el dueño los confirme.</p>
             </div>
             <EmployeeStockLookup session={session}/>
             <AdminOrderDashboard session={session} employee />
@@ -194,7 +194,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
                 {adminSection==="historias"&&<AdminStoryManager session={session}/>}
                 {adminSection==="actividad"&&<AdminActivityDashboard session={session}/>}
                 {adminSection==="pedidos"&&<AdminOrderDashboard session={session}/>}
-                {adminSection==="empleados"&&<EmployeeAccessManager session={session}/>}
+                {adminSection==="empleados"&&<><EmployeeAccessManager session={session}/><EmployeeActionHistory session={session}/></>}
                 {adminSection==="clientes"&&<div>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h3 className="text-sm font-black text-texto">Solicitudes pendientes</h3>
