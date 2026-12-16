@@ -9,6 +9,7 @@ import { WholesaleAccountAdmin } from "@/components/account/WholesaleAccountAdmi
 import { CustomerNotifications } from "@/components/account/CustomerNotifications";
 import { CustomerOrderHistory } from "@/components/account/CustomerOrderHistory";
 import { AdminSalesDashboard } from "@/components/account/AdminSalesDashboard";
+import { EmployeeAccessManager, EmployeeStockLookup } from "@/components/account/EmployeeTools";
 import { AdminOrderDashboard } from "@/components/account/AdminOrderDashboard";
 import { UserAvatar } from "@/components/account/UserAvatar";
 import { AdminStoryManager } from "@/components/account/AdminStoryManager";
@@ -34,7 +35,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
   const [selectedProduct, setSelectedProduct] = useState<PublicProduct | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
-  const [adminSection, setAdminSection] = useState<"ventas"|"stock"|"pedidos"|"actividad"|"historias"|"clientes"|"avisos"|"reposicion"|null>(null);
+  const [adminSection, setAdminSection] = useState<"ventas"|"stock"|"pedidos"|"actividad"|"historias"|"clientes"|"avisos"|"reposicion"|"empleados"|null>(null);
 
   useEffect(() => {
     if (!session || profile?.role !== 'ADMIN' || sessionStorage.getItem('loop-return-to-sales') !== '1') return;
@@ -133,6 +134,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
               <p className="mt-1 text-xs text-texto-suave">{accountName} · {session.user.email}</p>
               <p className="mt-2 text-xs text-texto-suave">Consultá pedidos activos, imprimí los tickets y prepará mercadería. Los cambios de estado y cobros los confirma el dueño en esta primera etapa.</p>
             </div>
+            <EmployeeStockLookup session={session}/>
             <AdminOrderDashboard session={session} employee />
             <button type="button" onClick={() => void signOut()} className="mt-5 w-full text-center text-xs font-bold text-titanio hover:text-texto">Cerrar sesión</button>
           </div>
@@ -184,7 +186,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
                   <p className="font-bold text-texto">Panel administrador</p>
                   <p className="mt-1 text-xs leading-5 text-texto-suave">Controlá pedidos, clientes mayoristas y actividad de la web desde un solo lugar.</p>
                 </div>
-                <div className="mb-5 grid grid-cols-2 gap-2">{([["ventas","Ventas"],["stock","Stock"],["reposicion","Reposición"],["pedidos","Pedidos"],["clientes","Clientes"],["avisos","Avisos"],["actividad","Actividad"],["historias","Historias"]] as const).map(([key,label])=><button key={key} type="button" onClick={()=>setAdminSection(adminSection===key?null:key)} className={`rounded-xl border px-3 py-3 text-sm font-black ${adminSection===key?"border-acero bg-acero-tenue":"border-borde bg-white"}`}>{label}</button>)}</div>
+                <div className="mb-5 grid grid-cols-2 gap-2">{([["ventas","Ventas"],["stock","Stock"],["reposicion","Reposición"],["pedidos","Pedidos"],["clientes","Clientes"],["avisos","Avisos"],["actividad","Actividad"],["historias","Historias"],["empleados","Empleados"]] as const).map(([key,label])=><button key={key} type="button" onClick={()=>setAdminSection(adminSection===key?null:key)} className={`rounded-xl border px-3 py-3 text-sm font-black ${adminSection===key?"border-acero bg-acero-tenue":"border-borde bg-white"}`}>{label}</button>)}</div>
                 {adminSection==="ventas"&&<AdminSalesDashboard session={session}/>}
                 {adminSection==="reposicion"&&<AdminRestockRequests session={session}/>}
                 {adminSection==="stock"&&<div className="mb-5 rounded-xl border border-borde p-4"><AdminInventoryManager session={session}/></div>}
@@ -192,6 +194,7 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
                 {adminSection==="historias"&&<AdminStoryManager session={session}/>}
                 {adminSection==="actividad"&&<AdminActivityDashboard session={session}/>}
                 {adminSection==="pedidos"&&<AdminOrderDashboard session={session}/>}
+                {adminSection==="empleados"&&<EmployeeAccessManager session={session}/>}
                 {adminSection==="clientes"&&<div>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h3 className="text-sm font-black text-texto">Solicitudes pendientes</h3>
