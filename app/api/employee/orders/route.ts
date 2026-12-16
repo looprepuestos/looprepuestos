@@ -26,6 +26,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request:Request){
+ if(process.env.NEXT_PUBLIC_EMPLOYEE_OPERATIONS_ENABLED!=="true")return NextResponse.json({error:"Módulo aún no habilitado."},{status:503});
  try{
   const access=await requireEmployee(request);
   if(!access)return NextResponse.json({error:"No autorizado."},{status:403});
