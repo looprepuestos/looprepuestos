@@ -11,7 +11,7 @@ export async function GET(request: Request) {
  const {db}=access;
  const {data:orders,error:ordersError} = await db.from("whatsapp_orders")
   .select("id,user_id,customer_name,locality,delivery,payment_method,items,total_estimated,estado,created_at,updated_at")
-  .eq("hidden_by_admin",false).in("estado",["NUEVO","CONFIRMADO","PREPARADO"])
+  .eq("hidden_by_admin",false).eq("hidden_by_customer",false).in("estado",["NUEVO","CONFIRMADO","PREPARADO"])
   .order("created_at",{ascending:false}).limit(100);
  if (ordersError) return NextResponse.json({error:"No se pudieron cargar los pedidos."},{status:500});
  const ids = [...new Set((orders ?? []).map(o=>o.user_id).filter((id):id is string=>typeof id==="string" && id.length>0))];
@@ -21,12 +21,19 @@ export async function GET(request: Request) {
   if(accountsError) return NextResponse.json({error:"No se pudieron cargar los clientes."},{status:500});
   for(const account of accounts ?? []) if(account.service_local && !names.has(account.user_id)) names.set(account.user_id,account.service_local);
  }
- const safeOrders=(orders??[]).map(o=>({id:o.id,user_id:null,customer_name:o.customer_name,locality:o.locality,delivery:o.delivery,payment_method:o.payment_method,items:Array.isArray(o.items)?o.items.map((item:{sku:string;nombre:string;cantidad:number;precio_unitario:number;subtotal:number})=>({sku:item.sku,nombre:item.nombre,cantidad:item.cantidad,precio_unitario:item.precio_unitario,subtotal:item.subtotal})):[],total_estimated:o.total_estimated,estado:o.estado,created_at:o.created_at,updated_at:o.updated_at,notes:null,email:null,role:null,whatsapp:null,service_local:names.get(o.user_id)??null,customer_type:o.user_id?"TECNICO":"INVITADO"}));
+ const actionMap=new Map<string,string[]>();
+ const orderIds=(orders??[]).map(o=>o.id);
+ if(orderIds.length){
+  const {data:actions,error:actionsError}=await db.from("employee_order_actions").select("order_id,action").in("order_id",orderIds);
+  if(actionsError)return NextResponse.json({error:"No se pudo verificar el historial."},{status:500});
+  for(const a of actions??[])actionMap.set(a.order_id,[...(actionMap.get(a.order_id)??[]),a.action]);
+ }
+ const safeOrders=(orders??[]).map(o=>({id:o.id,employee_actions:actionMap.get(o.id)??[],user_id:null,customer_name:o.customer_name,locality:o.locality,delivery:o.delivery,payment_method:o.payment_method,items:Array.isArray(o.items)?o.items.map((item:{sku:string;nombre:string;cantidad:number;precio_unitario:number;subtotal:number})=>({sku:item.sku,nombre:item.nombre,cantidad:item.cantidad,precio_unitario:item.precio_unitario,subtotal:item.subtotal})):[],total_estimated:o.total_estimated,estado:o.estado,created_at:o.created_at,updated_at:o.updated_at,notes:null,email:null,role:null,whatsapp:null,service_local:names.get(o.user_id)??null,customer_type:o.user_id?"TECNICO":"INVITADO"}));
  return NextResponse.json({orders:safeOrders},{headers:{"Cache-Control":"private, no-store"}});
 }
 
 export async function POST(request:Request){
- if(process.env.NEXT_PUBLIC_EMPLOYEE_OPERATIONS_ENABLED!=="true")return NextResponse.json({error:"Módulo aún no habilitado."},{status:503});
+ if(process.env.NEXT_PUBLIC_EMPLOYEE_OPERATIONS_ENABLED==="false")return NextResponse.json({error:"Módulo aún no habilitado."},{status:503});
  try{
   const access=await requireEmployee(request);
   if(!access)return NextResponse.json({error:"No autorizado."},{status:403});
