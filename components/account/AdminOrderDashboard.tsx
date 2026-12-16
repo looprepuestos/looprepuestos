@@ -49,15 +49,15 @@ function printOrder(order: AdminOrder, copy: TicketCopy) {
     let row=0;
     for (let x=0; x<256; x++) {
      const n=y*256+x, i=n*4;
-     gray[n]=0.299*pixels[i]+0.587*pixels[i+1]+0.114*pixels[i+2];
-     row+=gray[n]; integral[(y+1)*257+x+1]=integral[y*257+x+1]+row;
+     gray[n]=0.299*pixels[i]!+0.587*pixels[i+1]!+0.114*pixels[i+2]!;
+     row+=gray[n]!; integral[(y+1)*257+x+1]=integral[y*257+x+1]!+row;
     }
    }
    for (let y=0; y<256; y++) for (let x=0; x<256; x++) {
     const x0=Math.max(0,x-12), x1=Math.min(256,x+13), y0=Math.max(0,y-12), y1=Math.min(256,y+13);
-    const mean=(integral[y1*257+x1]-integral[y0*257+x1]-integral[y1*257+x0]+integral[y0*257+x0])/((x1-x0)*(y1-y0));
+    const mean=(integral[y1*257+x1]!-integral[y0*257+x1]!-integral[y1*257+x0]!+integral[y0*257+x0]!)/((x1-x0)*(y1-y0));
     const n=y*256+x, i=n*4;
-    const value=gray[n]<90 || gray[n]<Math.min(150,mean-17)?0:255;
+    const value=gray[n]!<90 || gray[n]!<Math.min(150,mean-17)?0:255;
     pixels[i]=pixels[i+1]=pixels[i+2]=value; pixels[i+3]=255;
    }
    ctx.putImageData(bitmap,0,0);
