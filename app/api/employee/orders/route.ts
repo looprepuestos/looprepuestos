@@ -1,22 +1,14 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { requireEmployee } from "@/lib/employee-auth";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // Only a server-managed app_metadata flag grants operational access.
 // Never accept a role or user ID supplied by the browser.
 export async function GET(request: Request) {
- const token = request.headers.get("authorization")?.match(/^Bearer\s+([^\s]+)$/i)?.[1];
- if (!token) return NextResponse.json({error:"No autorizado."},{status:401});
- const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
- const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
- if (!url || !anon || !secret) return NextResponse.json({error:"Servicio no disponible."},{status:503});
- const auth = createClient(url, anon, {auth:{persistSession:false,autoRefreshToken:false}});
- const {data,error} = await auth.auth.getUser(token);
- if (error || !data.user || data.user.app_metadata?.loop_employee !== true) return NextResponse.json({error:"No autorizado."},{status:403});
- // Privileged client remains server-only; use narrow read queries and explicit DTOs.
- const db = createClient(url, secret,{auth:{persistSession:false,autoRefreshToken:false}});
+ const access=await requireEmployee(request);
+ if(!access)return NextResponse.json({error:"No autorizado."},{status:403});
+ const {db}=access;
  const {data:orders,error:ordersError} = await db.from("whatsapp_orders")
   .select("id,user_id,customer_name,locality,delivery,payment_method,items,total_estimated,estado,created_at,updated_at")
   .eq("hidden_by_admin",false).in("estado",["NUEVO","CONFIRMADO","PREPARADO"])
