@@ -126,6 +126,16 @@ export function AccountPanel({ products }: { products: ReadonlyArray<PublicProdu
               <span className="text-lg font-black text-acero-fuerte">G</span> Continuar con Google
             </button>
           </div>
+        ) : session.user.app_metadata?.loop_employee === true && profile?.role !== "ADMIN" ? (
+          <div>
+            <div className="mb-4 rounded-xl border border-acero bg-acero-tenue p-4">
+              <p className="font-black text-texto">Panel operativo · Empleado</p>
+              <p className="mt-1 text-xs text-texto-suave">{accountName} · {session.user.email}</p>
+              <p className="mt-2 text-xs text-texto-suave">Consultá pedidos activos, imprimí los tickets y prepará mercadería. Los cambios de estado y cobros los confirma el dueño en esta primera etapa.</p>
+            </div>
+            <AdminOrderDashboard session={session} employee />
+            <button type="button" onClick={() => void signOut()} className="mt-5 w-full text-center text-xs font-bold text-titanio hover:text-texto">Cerrar sesión</button>
+          </div>
         ) : (
           <div>
             <div className="mb-5 flex items-center gap-3 rounded-xl border border-borde bg-fondo-2 p-3">
