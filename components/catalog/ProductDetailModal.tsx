@@ -4,6 +4,7 @@ import { RestockRequest } from "./RestockRequest";
 
 import { useEffect, useRef, useState } from "react";
 import type { PublicProduct } from "@/types/product";
+import { OfferBadge } from "./OfferBadge";
 import { formatARS } from "@/lib/format";
 import { useCart } from "@/lib/cart/CartContext";
 import { StockBadge } from "./StockBadge";
@@ -172,7 +173,7 @@ export function ProductDetailModal({
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-borde pt-4">
             <div>
-              {showSpecialPrice && <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</div>}
+              {showSpecialPrice && (offer ? <OfferBadge offer={offer} /> : <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">Precio mayorista</div>)}
               {(showSpecialPrice ? displayedPrice < publicPrice : hasPromo) && (
                 <div className="text-xs text-titanio line-through">{formatARS(showSpecialPrice ? publicPrice : product.precioPublico)}</div>
               )}

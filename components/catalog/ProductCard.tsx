@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PublicProduct } from "@/types/product";
+import { OfferBadge } from "./OfferBadge";
 import { formatARS } from "@/lib/format";
 import { useCart } from "@/lib/cart/CartContext";
 import { StockBadge } from "./StockBadge";
@@ -74,7 +75,7 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
           <button type="button" onClick={() => setDetailOpen(true)} className="text-left leading-tight" aria-label={`Ver foto y precio de ${product.nombre}`}>
             {showSpecialPrice ? (
               <>
-                <span className="block text-[10px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</span>
+                {offer ? <OfferBadge offer={offer} /> : <span className="block text-[10px] font-bold uppercase tracking-wide text-green-700">Precio mayorista</span>}
                 {displayedPrice < publicPrice && <span className="mr-1.5 text-xs text-titanio line-through">{formatARS(publicPrice)}</span>}
                 <span className={offer?"text-lg font-black text-orange-700":"text-base font-bold text-green-700"}>{formatARS(displayedPrice)}</span>
               </>
