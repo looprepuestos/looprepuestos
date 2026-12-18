@@ -64,7 +64,7 @@ const CATALOG_CATEGORIES = [
   { id: "lentes-de-camara", label: "LENTES DE CÁMARA" },
   { id: "flex-sensor-proximidad", label: "FLEX SENSOR / PROXIMIDAD" },
   { id: "flex-power-volumen", label: "FLEX POWER / VOLUMEN" },
-  { id: "flex-flash-carga-inalambrica", label: "FLESH FLASH/CARGA INALAMBRICA" },
+  { id: "flex-flash-carga-inalambrica", label: "FLEX FLASH/CARGA INALÁMBRICA" },
   { id: "altavoz-buzzer", label: "ALTAVOZ / BUZZER" },
   { id: "tapa-trasera", label: "TAPA TRASERA" },
   { id: "flex-de-carga", label: "FLEX DE CARGA" },
