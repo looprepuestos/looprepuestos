@@ -64,6 +64,7 @@ const CATALOG_CATEGORIES = [
   { id: "lentes-de-camara", label: "LENTES DE CÁMARA" },
   { id: "flex-sensor-proximidad", label: "FLEX SENSOR / PROXIMIDAD" },
   { id: "flex-power-volumen", label: "FLEX POWER / VOLUMEN" },
+  { id: "flex-flash-carga-inalambrica", label: "FLESH FLASH/CARGA INALAMBRICA" },
   { id: "altavoz-buzzer", label: "ALTAVOZ / BUZZER" },
   { id: "tapa-trasera", label: "TAPA TRASERA" },
   { id: "flex-de-carga", label: "FLEX DE CARGA" },
@@ -81,6 +82,7 @@ function catalogCategory(product: PublicProduct) {
   if (type === "lentes de camara" || type === "lentes de camaras") return "lentes-de-camara";
   if (type === "camara" || type === "camaras") return "camaras";
   if (type === "sensor proximidad" || type === "flex sensor proximidad") return "flex-sensor-proximidad";
+  if (type === "flesh flash carga inalambrica" || type === "flex flash carga inalambrica") return "flex-flash-carga-inalambrica";
   if (type === "flex power" || type === "flex power volumen") return "flex-power-volumen";
   if (type === "buzzer altavoz" || type === "altavoz buzzer") return "altavoz-buzzer";
   if (quality.includes("tag on") || quality.includes("ampsentrix")) return "tag-on-baterias";
@@ -204,7 +206,7 @@ function catalogSubcategory(product: PublicProduct, categoryId: string) {
   if (categoryId === "tapa-trasera") {
     return rearCoverModelLabel(product.modelo);
   }
-  if (["flex-sensor-proximidad", "flex-power-volumen", "altavoz-buzzer", "flex-de-carga", "placas-de-carga", "tag-on-baterias", "baterias"].includes(categoryId)) {
+  if (["flex-sensor-proximidad", "flex-power-volumen", "flex-flash-carga-inalambrica", "altavoz-buzzer", "flex-de-carga", "placas-de-carga", "tag-on-baterias", "baterias"].includes(categoryId)) {
     return product.marca || "General";
   }
   if (categoryId === "herramienta-insumos") return product.tipo || "Otros";
