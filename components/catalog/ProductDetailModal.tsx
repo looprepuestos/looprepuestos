@@ -29,7 +29,7 @@ export function ProductDetailModal({
   onClose: () => void;
 }) {
   const { qtyOf, add, setQty } = useCart();
-  const { wholesalePrices, isWholesale, priceFor, session, profile, loading: authLoading } = useAuth();
+  const { wholesalePrices, isWholesale, offers, priceFor, session, profile, loading: authLoading } = useAuth();
   const [imageOpen, setImageOpen] = useState(false);
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
   const lastTrackedSku = useRef<string | null>(null);
@@ -71,7 +71,8 @@ export function ProductDetailModal({
   const hasPromo =
     product.precioPromocional !== null &&
     product.precioPromocional < product.precioPublico;
-  const publicPrice = hasPromo ? (product.precioPromocional as number) : product.precioPublico;
+  const offer=offers.get(product.sku);
+  const publicPrice = offer?.normal ?? (hasPromo ? (product.precioPromocional as number) : product.precioPublico);
   const displayedPrice = priceFor(product);
   const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
@@ -171,7 +172,7 @@ export function ProductDetailModal({
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-borde pt-4">
             <div>
-              {hasWholesalePrice && <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">Precio mayorista</div>}
+              {hasWholesalePrice && <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</div>}
               {(hasWholesalePrice ? displayedPrice < publicPrice : hasPromo) && (
                 <div className="text-xs text-titanio line-through">{formatARS(hasWholesalePrice ? publicPrice : product.precioPublico)}</div>
               )}

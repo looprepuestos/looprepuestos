@@ -138,6 +138,7 @@ export interface FavoriteRow {
 }
 
 export interface WhatsAppOrderItem {
+  loop_offer_id?: string;
   sku: string;
   nombre: string;
   cantidad: number;

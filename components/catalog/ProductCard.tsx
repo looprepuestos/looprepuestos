@@ -12,7 +12,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 export function ProductCard({ product, display = "tiles" }: { product: PublicProduct; display?: "list" | "tiles" }) {
   const { qtyOf, add, setQty } = useCart();
   const [detailOpen, setDetailOpen] = useState(false);
-  const { session, favorites, toggleFavorite, wholesalePrices, isWholesale, priceFor } = useAuth();
+  const { session, favorites, toggleFavorite, wholesalePrices, isWholesale, offers, priceFor } = useAuth();
   const hasVariants = product.variants.length > 0;
   const qty = hasVariants
     ? product.variants.reduce((total, variant) => total + qtyOf(variant.sku), 0)
@@ -20,7 +20,8 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
   const hasPromo =
     product.precioPromocional !== null &&
     product.precioPromocional < product.precioPublico;
-  const publicPrice = hasPromo ? (product.precioPromocional as number) : product.precioPublico;
+  const offer=offers.get(product.sku);
+  const publicPrice = offer?.normal ?? (hasPromo ? (product.precioPromocional as number) : product.precioPublico);
   const displayedPrice = priceFor(product);
   const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
@@ -73,9 +74,9 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
           <button type="button" onClick={() => setDetailOpen(true)} className="text-left leading-tight" aria-label={`Ver foto y precio de ${product.nombre}`}>
             {hasWholesalePrice ? (
               <>
-                <span className="block text-[10px] font-bold uppercase tracking-wide text-green-700">Precio mayorista</span>
+                <span className="block text-[10px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</span>
                 {displayedPrice < publicPrice && <span className="mr-1.5 text-xs text-titanio line-through">{formatARS(publicPrice)}</span>}
-                <span className="text-base font-bold text-green-700">{formatARS(displayedPrice)}</span>
+                <span className={offer?"text-lg font-black text-orange-700":"text-base font-bold text-green-700"}>{formatARS(displayedPrice)}</span>
               </>
             ) : hasPromo ? (
               <>

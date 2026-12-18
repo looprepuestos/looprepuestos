@@ -6,7 +6,8 @@ import type { AccountRequestRow, ProfileRow, WhatsAppOrderItem, WhatsAppOrderRow
 import type { OrderNotification } from "@/lib/order-notifications";
 import type { PublicProduct } from "@/types/product";
 
-interface AuthContextValue {
+import {useOffers} from "./useOffers";
+interface AuthContextValue extends ReturnType<typeof useOffers> {
   session: Session | null;
   profile: ProfileRow | null;
   request: AccountRequestRow | null;
@@ -227,6 +228,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return null;
   }, [client, session, profile?.role, loadPrivateData]);
 
+  const isWholesale = profile?.role === "MAYORISTA" || profile?.role === "ADMIN";
+  const {offers,manageOffers,refreshOffers}=useOffers(client,isWholesale && session?.user.id===profile?.id ? profile?.id : undefined);
   const recordWhatsAppOrder = useCallback(async (input: { customerName: string; locality: string; delivery: "Envío" | "Retiro"; payment: "Efectivo" | "Transferencia"; notes: string; items: WhatsAppOrderItem[]; total: number }) => {
     if (!client || !session) return null;
     const { data, error } = await client.from("whatsapp_orders").insert({
@@ -239,15 +242,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       items: input.items,
       total_estimated: input.total,
     }).select("*").single();
+    void refreshOffers();
+    if(error?.code==="PT409") throw new Error("Cambió el cupo o el precio. Revisá el carrito antes de volver a enviar.");
     if (error || !data) {
       if (error) console.error("No se pudo registrar el pedido:", error.code);
       return null;
     }
     setOrderHistory((current) => [data as WhatsAppOrderRow, ...current].slice(0, 30));
     return data.id;
-  }, [client, session]);
+  }, [client, session, refreshOffers]);
 
-  const isWholesale = profile?.role === "MAYORISTA" || profile?.role === "ADMIN";
   const refreshOrderHistory = useCallback(async () => {
     if (!client || !session) return "Primero iniciá sesión.";
     try {
@@ -271,26 +275,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (response.status === 409) await refreshOrderHistory();
         return payload.error || "No se pudo modificar el pedido.";
       }
+      void refreshOffers();
       const updated = payload.order;
       setOrderHistory((current) => current.map((item) => item.id === updated.id ? updated : item));
       return null;
     } catch { return "No se pudo confirmar el cambio. Actualizá el historial para comprobar el estado."; }
-  }, [session, refreshOrderHistory]);
+  }, [session, refreshOrderHistory,refreshOffers]);
 
   const priceFor = useCallback((product: PublicProduct) => {
     const publicPrice = product.precioPromocional !== null && product.precioPromocional < product.precioPublico
       ? product.precioPromocional
       : product.precioPublico;
-    return wholesalePrices.get(product.parentSku ?? product.sku) ?? publicPrice;
-  }, [wholesalePrices]);
+    return offers.get(product.sku)?.price ?? wholesalePrices.get(product.parentSku ?? product.sku) ?? publicPrice;
+  }, [wholesalePrices,offers]);
 
   const value = useMemo<AuthContextValue>(() => ({
     notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead,
-    session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, wholesalePrices, isWholesale, priceFor, loading, accountOpen,
+    session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, wholesalePrices, isWholesale, priceFor, loading, accountOpen,
     openAccount: () => setAccountOpen(true),
     closeAccount: () => setAccountOpen(false),
     signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder,
-  }), [notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead, session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, wholesalePrices, isWholesale, priceFor, loading, accountOpen, signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder]);
+  }), [notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead, session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, wholesalePrices, isWholesale, priceFor, loading, accountOpen, signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }

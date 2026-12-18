@@ -20,6 +20,7 @@ interface CartLine {
 
 export interface CartDetailLine extends CartLine {
   product: PublicProduct;
+  deal?: {id:string;normal:number;qty:number};
   unitPrice: number;
   lineTotal: number;
 }
@@ -52,7 +53,7 @@ export function CartProvider({
   const [hydrated, setHydrated] = useState(false);
   const hydrationStarted = useRef(false);
   const [cartOpen, setCartOpen] = useState(false);
-  const { priceFor, session, profile } = useAuth();
+  const { offers, priceFor, session, profile } = useAuth();
 
   const productIndex = useMemo(() => {
     const map = new Map<string, PublicProduct>();
@@ -144,7 +145,10 @@ export function CartProvider({
       const product = productIndex.get(line.sku);
       if (!product) return [];
       const price = priceFor(product);
-      return [{ ...line, product, unitPrice: price, lineTotal: price * line.qty }];
+      const offer=offers.get(line.sku);
+      const deal=offer?{id:offer.id,normal:offer.normal,qty:Math.min(line.qty,offer.remaining)}:undefined;
+      const lineTotal=deal?deal.qty*price+(line.qty-deal.qty)*deal.normal:price*line.qty;
+      return [{ ...line, product, deal, unitPrice: price, lineTotal }];
     });
     return {
       lines,
@@ -159,7 +163,7 @@ export function CartProvider({
       openCart,
       closeCart,
     };
-  }, [linesBySku, productIndex, add, setQty, clear, cartOpen, openCart, closeCart, priceFor]);
+  }, [linesBySku, productIndex, add, setQty, clear, cartOpen, openCart, closeCart, priceFor,offers]);
 
   return <CartContext value={value}>{children}</CartContext>;
 }

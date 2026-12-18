@@ -5,6 +5,7 @@ import type { FacetOption, PublicProduct } from "@/types/product";
 import type { PublicHighlight } from "@/types/database";
 import { SearchBar } from "@/components/search/SearchBar";
 import { HomeAnnouncementTicker } from "./HomeAnnouncementTicker";
+import { OfferSection } from "./LoopOffers";
 import { ProductCard } from "./ProductCard";
 import { EmptyState } from "./EmptyState";
 import { CommercialHighlights } from "./CommercialHighlights";
@@ -443,6 +444,7 @@ export function CatalogShell({
             </div>
           </div>
           <div className="space-y-2.5">
+            <OfferSection products={products} grid={productGridClass} display={viewMode}/>
             {categoryGroups.map((group) => {
               const expanded = expandedCategories.has(group.id);
               return (
