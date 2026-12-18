@@ -22,7 +22,7 @@ export function OfferSection({
     ? "loop-offer:" + profile?.id + ":" + first.title + ":" + first.starts
     : "";
   useEffect(() => {
-    if (!key || accountOpen || profile?.role !== "MAYORISTA") return;
+    if (!key || accountOpen || profile?.role === "ADMIN") return;
     const timer = setTimeout(() => {
       try {
         if (
@@ -47,7 +47,7 @@ export function OfferSection({
   );
   const subtitle = same
     ? first.title + " · Hasta el " + shortDate(first.ends)
-    : "Precios especiales para mayoristas";
+    : "Precios especiales por tiempo limitado";
   return (
     <div
       id="loop-ofertas"
@@ -91,7 +91,7 @@ export function OfferSection({
         className="fixed inset-0 m-auto w-[90%] max-w-sm rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-black/60"
       >
         <p className="text-xs font-black tracking-widest text-orange-700">
-          EXCLUSIVO MAYORISTAS
+          {first.open_to_all ? "ESPECIAL PARA TODOS" : "EXCLUSIVO MAYORISTAS"}
         </p>
         <h2 className="my-2 text-2xl font-black">🔥 Loop Ofertas</h2>
         <p className="font-semibold">{subtitle}</p>

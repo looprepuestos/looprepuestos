@@ -23,7 +23,7 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
   const offer=offers.get(product.sku);
   const publicPrice = offer?.normal ?? (hasPromo ? (product.precioPromocional as number) : product.precioPublico);
   const displayedPrice = priceFor(product);
-  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
+  const showSpecialPrice = !!offer || (isWholesale && wholesalePrices.has(product.parentSku ?? product.sku));
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
   const isList = display === "list";
 
@@ -72,7 +72,7 @@ export function ProductCard({ product, display = "tiles" }: { product: PublicPro
 
         <div className={`flex items-end justify-between gap-3 border-t border-borde/70 ${isList ? "mt-2 pt-2" : "mt-3 pt-3"}`}>
           <button type="button" onClick={() => setDetailOpen(true)} className="text-left leading-tight" aria-label={`Ver foto y precio de ${product.nombre}`}>
-            {hasWholesalePrice ? (
+            {showSpecialPrice ? (
               <>
                 <span className="block text-[10px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</span>
                 {displayedPrice < publicPrice && <span className="mr-1.5 text-xs text-titanio line-through">{formatARS(publicPrice)}</span>}

@@ -8,7 +8,7 @@ import { recordActivity } from "@/lib/activity";
 export function CartBar() {
   const { detailedLines, totalItems, totalPrice, setQty, clear, cartOpen, openCart, closeCart } = useCart();
   const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
-  const { session, profile, request, isWholesale, recordWhatsAppOrder } = useAuth();
+  const { session, profile, request, isWholesale, refreshOffers, recordWhatsAppOrder } = useAuth();
   const [customerName, setCustomerName] = useState("");
   const [locality, setLocality] = useState("");
   const [phone, setPhone] = useState("");
@@ -54,6 +54,8 @@ export function CartBar() {
         if (!id) throw new Error("No se pudo registrar el pedido. Intentá nuevamente.");
       } else {
         const response = await fetch("/api/orders/guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customerName: effectiveCustomerName, locality: effectiveLocality, phone: phone.trim(), delivery, payment, notes, total: totalPrice, items }) });
+        void refreshOffers();
+        if(response.status===409) throw new Error("Cambió el stock, el precio o el cupo. Revisá el carrito y volvé a intentar.");
         if (!response.ok) throw new Error("No se pudo registrar el pedido. Revisá los datos e intentá nuevamente.");
       }
       if (profile?.role !== "ADMIN") recordActivity(session, { type: "order_sent" });

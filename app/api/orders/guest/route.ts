@@ -21,6 +21,7 @@ export async function POST(request: Request) {
     }
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await supabase.from("whatsapp_orders").insert({ user_id: null, customer_name: name, customer_phone: phone, locality, delivery: body.delivery, payment_method: body.payment, notes: notes || null, items, total_estimated: body.total, estado: "NUEVO" });
+    if(error?.code==="PT409") return NextResponse.json({error:"Revisá el stock, los precios y el cupo."},{status:409});
     if (error) { console.error("[guest-orders] insert failed", error.code); return NextResponse.json({ error: "No se pudo registrar el pedido." }, { status: 500 }); }
     return NextResponse.json({ ok: true });
   } catch {

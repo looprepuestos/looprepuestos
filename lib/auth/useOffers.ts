@@ -11,6 +11,7 @@ export type Offer = {
   price: number;
   normal: number;
   enabled: boolean;
+  open_to_all: boolean;
   remaining: number;
   quota: number;
   used: number;

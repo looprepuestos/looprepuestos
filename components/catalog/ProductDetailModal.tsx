@@ -74,7 +74,7 @@ export function ProductDetailModal({
   const offer=offers.get(product.sku);
   const publicPrice = offer?.normal ?? (hasPromo ? (product.precioPromocional as number) : product.precioPublico);
   const displayedPrice = priceFor(product);
-  const hasWholesalePrice = isWholesale && wholesalePrices.has(product.parentSku ?? product.sku);
+  const showSpecialPrice = !!offer || (isWholesale && wholesalePrices.has(product.parentSku ?? product.sku));
   const marcoVisible = product.marco !== "N/A" && product.marco.trim() !== "";
   const shareProduct = () => {
     const url = new URL("/", window.location.origin);
@@ -172,11 +172,11 @@ export function ProductDetailModal({
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-borde pt-4">
             <div>
-              {hasWholesalePrice && <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</div>}
-              {(hasWholesalePrice ? displayedPrice < publicPrice : hasPromo) && (
-                <div className="text-xs text-titanio line-through">{formatARS(hasWholesalePrice ? publicPrice : product.precioPublico)}</div>
+              {showSpecialPrice && <div className="text-[11px] font-bold uppercase tracking-wide text-green-700">{offer ? "🔥 OFERTA −"+Math.round(100*(1-offer.price/offer.normal))+"% · Hasta "+offer.ends.slice(5).split("-").reverse().join("/")+" · Quedan "+offer.remaining : "Precio mayorista"}</div>}
+              {(showSpecialPrice ? displayedPrice < publicPrice : hasPromo) && (
+                <div className="text-xs text-titanio line-through">{formatARS(showSpecialPrice ? publicPrice : product.precioPublico)}</div>
               )}
-              <div className={`text-xl font-extrabold ${hasWholesalePrice ? "text-green-700" : "text-texto"}`}>
+              <div className={`text-xl font-extrabold ${showSpecialPrice ? "text-green-700" : "text-texto"}`}>
                 {formatARS(displayedPrice)}
               </div>
             </div>

@@ -229,7 +229,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [client, session, profile?.role, loadPrivateData]);
 
   const isWholesale = profile?.role === "MAYORISTA" || profile?.role === "ADMIN";
-  const {offers,manageOffers,refreshOffers}=useOffers(client,isWholesale && session?.user.id===profile?.id ? profile?.id : undefined);
+  const {offers,manageOffers,refreshOffers}=useOffers(client,loading ? undefined : session?.user.id ?? "guest");
   const recordWhatsAppOrder = useCallback(async (input: { customerName: string; locality: string; delivery: "Envío" | "Retiro"; payment: "Efectivo" | "Transferencia"; notes: string; items: WhatsAppOrderItem[]; total: number }) => {
     if (!client || !session) return null;
     const { data, error } = await client.from("whatsapp_orders").insert({

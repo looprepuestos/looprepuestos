@@ -65,6 +65,7 @@ export function OfferManager({
               quota: 10,
               title: "Loop Ofertas",
               enabled: true,
+              open_to_all: true,
             });
           }}
         >
@@ -72,7 +73,7 @@ export function OfferManager({
         </button>
       </div>
       <p>
-        Exclusivo para mayoristas. Fechas inclusive, hora argentina. Cada pedido
+        Elegí el público de cada oferta. Fechas inclusive, hora argentina. Cada pedido
         web consume cupo y cada cancelación lo devuelve.
       </p>
       {msg && (
@@ -178,6 +179,9 @@ export function OfferManager({
             />{" "}
             Habilitada
           </label>
+          <label className="block">
+            <input type="checkbox" checked={!!edit.open_to_all} onChange={e=>setEdit({...edit,open_to_all:e.target.checked})}/> Disponible para todos, incluso sin cuenta
+          </label>
           <button disabled={busy} className={btn}>
             Guardar
           </button>{" "}
@@ -205,7 +209,7 @@ export function OfferManager({
                     : "Activa"}
           </p>
           <p className="mb-2">
-            Cupo utilizado {o.used} de {o.quota}
+            {o.open_to_all?"Pública":"Solo mayoristas"} · Cupo utilizado {o.used} de {o.quota}
           </p>
           <button
             className={btn}
