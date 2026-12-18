@@ -13,6 +13,15 @@ export type Offer = {
   enabled: boolean;
   open_to_all: boolean;
   remaining: number;
+  stats?: {
+    visitors: number;
+    views: number;
+    ordered: number;
+    requested: number;
+    delivered: number;
+    revenue: number;
+    cost: number | null;
+  };
   quota: number;
   used: number;
 };
@@ -71,5 +80,25 @@ export function useOffers(
     },
     [client, refreshOffers],
   );
-  return { offers, manageOffers, refreshOffers };
+  const trackOfferOpen = useCallback(
+    async (ids: string[]) => {
+      if (!client || !ids.length) return;
+      try {
+        const key = "loop-offer-browser";
+        let id = localStorage.getItem(key);
+        if (!id) {
+          id = crypto.randomUUID();
+          localStorage.setItem(key, id);
+        }
+        await client.rpc("loop_offer_open", {
+          offer_ids: ids,
+          browser_key: id,
+        });
+      } catch {
+        /* La navegación no depende de las estadísticas. */
+      }
+    },
+    [client],
+  );
+  return { offers, manageOffers, refreshOffers, trackOfferOpen };
 }

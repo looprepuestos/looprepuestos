@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import type { Offer } from "@/lib/auth/useOffers";
 import { shortDate } from "@/lib/auth/useOffers";
 import type { PublicProduct } from "@/types/product";
+import { OfferPerformance } from "./OfferPerformance";
 import { formatARS } from "@/lib/format";
 
 export function OfferManager({
@@ -73,13 +74,27 @@ export function OfferManager({
         </button>
       </div>
       <p>
-        Elegí el público de cada oferta. Fechas inclusive, hora argentina. Cada pedido
-        web consume cupo y cada cancelación lo devuelve.
+        Elegí el público de cada oferta. Fechas inclusive, hora argentina. Cada
+        pedido web consume cupo y cada cancelación lo devuelve.
       </p>
       {msg && (
         <p role="status" className="rounded bg-amber-50 p-2">
           {msg}
         </p>
+      )}
+      {!edit && (
+        <OfferPerformance
+          rows={rows}
+          products={products}
+          refresh={async () => {
+            try {
+              setRows(await manageOffers());
+              setMsg("");
+            } catch {
+              setMsg("No se pudo actualizar el informe.");
+            }
+          }}
+        />
       )}
       {edit && (
         <form
@@ -180,7 +195,14 @@ export function OfferManager({
             Habilitada
           </label>
           <label className="block">
-            <input type="checkbox" checked={!!edit.open_to_all} onChange={e=>setEdit({...edit,open_to_all:e.target.checked})}/> Disponible para todos, incluso sin cuenta
+            <input
+              type="checkbox"
+              checked={!!edit.open_to_all}
+              onChange={(e) =>
+                setEdit({ ...edit, open_to_all: e.target.checked })
+              }
+            />{" "}
+            Disponible para todos, incluso sin cuenta
           </label>
           <button disabled={busy} className={btn}>
             Guardar
@@ -209,7 +231,8 @@ export function OfferManager({
                     : "Activa"}
           </p>
           <p className="mb-2">
-            {o.open_to_all?"Pública":"Solo mayoristas"} · Cupo utilizado {o.used} de {o.quota}
+            {o.open_to_all ? "Pública" : "Solo mayoristas"} · Cupo utilizado{" "}
+            {o.used} de {o.quota}
           </p>
           <button
             className={btn}

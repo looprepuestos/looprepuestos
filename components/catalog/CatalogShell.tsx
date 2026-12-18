@@ -418,6 +418,7 @@ export function CatalogShell({
         </>
       )}
 
+      <OfferSection products={products} grid={productGridClass} display={viewMode} searching={isSearching} clearSearch={clearAll}/>
       {isSearching ? (
         <section aria-label="Resultados">
           <div className="mb-2.5 flex items-center justify-between gap-3 px-0.5">
@@ -444,7 +445,6 @@ export function CatalogShell({
             </div>
           </div>
           <div className="space-y-2.5">
-            <OfferSection products={products} grid={productGridClass} display={viewMode}/>
             {categoryGroups.map((group) => {
               const expanded = expandedCategories.has(group.id);
               return (
@@ -518,3 +518,5 @@ export function CatalogShell({
     </div>
   );
 }
+
+

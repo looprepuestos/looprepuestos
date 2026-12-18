@@ -229,7 +229,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [client, session, profile?.role, loadPrivateData]);
 
   const isWholesale = profile?.role === "MAYORISTA" || profile?.role === "ADMIN";
-  const {offers,manageOffers,refreshOffers}=useOffers(client,loading ? undefined : session?.user.id ?? "guest");
+  const {offers,manageOffers,refreshOffers,trackOfferOpen}=useOffers(client,loading ? undefined : session?.user.id ?? "guest");
   const recordWhatsAppOrder = useCallback(async (input: { customerName: string; locality: string; delivery: "Envío" | "Retiro"; payment: "Efectivo" | "Transferencia"; notes: string; items: WhatsAppOrderItem[]; total: number }) => {
     if (!client || !session) return null;
     const { data, error } = await client.from("whatsapp_orders").insert({
@@ -291,11 +291,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AuthContextValue>(() => ({
     notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead,
-    session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, wholesalePrices, isWholesale, priceFor, loading, accountOpen,
+    session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, trackOfferOpen, wholesalePrices, isWholesale, priceFor, loading, accountOpen,
     openAccount: () => setAccountOpen(true),
     closeAccount: () => setAccountOpen(false),
     signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder,
-  }), [notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead, session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, wholesalePrices, isWholesale, priceFor, loading, accountOpen, signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder]);
+  }), [notifications, unreadNotifications, notificationError, refreshNotifications, markNotificationRead, session, profile, request, pendingRequests, favorites, orderHistory, refreshOrderHistory, changeOrder, offers, manageOffers, refreshOffers, trackOfferOpen, wholesalePrices, isWholesale, priceFor, loading, accountOpen, signInWithGoogle, connectSalesGoogle, signOut, submitWholesaleRequest, resolveWholesaleRequest, toggleFavorite, recordWhatsAppOrder]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 }
@@ -305,3 +305,5 @@ export function useAuth() {
   if (!context) throw new Error("useAuth debe usarse dentro de AuthProvider");
   return context;
 }
+
+
