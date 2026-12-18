@@ -85,7 +85,7 @@ function catalogCategory(product: PublicProduct) {
   if (type === "flesh flash carga inalambrica" || type === "flex flash carga inalambrica") return "flex-flash-carga-inalambrica";
   if (type === "flex power" || type === "flex power volumen") return "flex-power-volumen";
   if (type === "buzzer altavoz" || type === "altavoz buzzer") return "altavoz-buzzer";
-  if (quality.includes("tag on") || quality.includes("ampsentrix")) return "tag-on-baterias";
+  if (type === "tag on" || quality.includes("tag on")) return "tag-on-baterias";
   if (type === "modulo" && ["samsung", "motorola", "iphone", "tcl", "tecno", "infinix", "zte", "xiaomi"].includes(brand)) return brand;
   // La planilla usa tanto "Tapa" como "Tapa trasera" (y las variantes
   // por color usan "Tapa color"). Todas pertenecen a la misma categoría
@@ -101,6 +101,7 @@ function catalogCategory(product: PublicProduct) {
 function iphoneBatteryBrand(product: PublicProduct) {
   const quality = normalize(product.calidad);
   const description = normalize([product.nombre, product.sku, product.modelo, product.calidad].join(" "));
+  if (/\bampsentrix plus\b/.test(description)) return "AMPSENTRIX PLUS";
   if (quality.includes("foxconn") && description.includes("diagnost")) return "FOXCONN DIAGNÓSTICO";
   if (quality.includes("foxconn")) return "FOXCONN";
   if (quality.includes("jcid")) {
