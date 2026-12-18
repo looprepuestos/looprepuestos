@@ -103,6 +103,7 @@ function iphoneBatteryBrand(product: PublicProduct) {
   const description = normalize([product.nombre, product.sku, product.modelo, product.calidad].join(" "));
   if (/\bampsentrix plus\b/.test(description)) return "AMPSENTRIX PLUS";
   if (quality.includes("foxconn") && description.includes("diagnost")) return "FOXCONN DIAGNÓSTICO";
+  if (quality.includes("foxconn") && /\bsin flex\b/.test(description)) return "FOXCONN SIN FLEX";
   if (quality.includes("foxconn")) return "FOXCONN";
   if (quality.includes("jcid")) {
     if (/\b(core|sin flex|s\/flex)\b/.test(description)) return "JCID CORE SIN FLEX";
